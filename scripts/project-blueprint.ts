@@ -79,8 +79,7 @@ export function createBlueprint(input: BlueprintInput) {
 		{ id: 'connections', mode: 'manual-assisted', dependsOn: ['brief'] },
 		...(convex ? [{ id: 'convex', mode: 'api', dependsOn: ['connections'] }] : []),
 		{ id: 'vercel-staging', mode: 'api', dependsOn: ['connections', 'repository'] },
-		{ id: 'cloudflare-production', mode: 'approval', dependsOn: ['connections', 'repository'] },
-		{ id: 'dns', mode: 'approval', dependsOn: ['vercel-staging', 'cloudflare-production'] },
+		{ id: 'dns', mode: 'approval', dependsOn: ['vercel-staging'] },
 		...(callback ? [{ id: 'google-oauth', mode: 'manual-assisted', dependsOn: ['dns'] }] : []),
 		...(storage ? [{ id: 'r2', mode: 'api', dependsOn: ['connections'] }] : []),
 		...(analytics ? [{ id: 'posthog', mode: 'manual-assisted', dependsOn: ['connections'] }] : []),
@@ -97,7 +96,33 @@ export function createBlueprint(input: BlueprintInput) {
 		},
 		{ id: 'build', mode: 'agent', dependsOn: ['environment-sync'] },
 		{ id: 'staging-qa', mode: 'verification', dependsOn: ['build'] },
-		{ id: 'release', mode: 'approval', dependsOn: ['staging-qa'] },
+		{
+			id: 'cloudflare-production',
+			mode: 'approval',
+			dependsOn: ['staging-qa', 'connections', 'repository']
+		},
+		{ id: 'production-dns', mode: 'approval', dependsOn: ['cloudflare-production'] },
+		...(convex
+			? [{ id: 'convex-production', mode: 'approval', dependsOn: ['staging-qa', 'connections'] }]
+			: []),
+		...(callback
+			? [{ id: 'google-oauth-production', mode: 'manual-assisted', dependsOn: ['production-dns'] }]
+			: []),
+		...(storage
+			? [{ id: 'r2-production', mode: 'approval', dependsOn: ['staging-qa', 'connections'] }]
+			: []),
+		{
+			id: 'production-environment-sync',
+			mode: 'approval',
+			dependsOn: [
+				'production-dns',
+				...(convex ? ['convex-production'] : []),
+				...(callback ? ['google-oauth-production'] : []),
+				...(storage ? ['r2-production'] : []),
+				...(analytics ? ['posthog'] : [])
+			]
+		},
+		{ id: 'release', mode: 'approval', dependsOn: ['production-environment-sync'] },
 		{ id: 'production-smoke', mode: 'verification', dependsOn: ['release'] },
 		{ id: 'handover', mode: 'manual', dependsOn: ['production-smoke'] },
 		{ id: 'maintenance', mode: 'manual', dependsOn: ['handover'] }
@@ -111,7 +136,7 @@ export function createBlueprint(input: BlueprintInput) {
 					homePage: production,
 					privacyPolicy: production + '/privacy',
 					termsOfService: production + '/terms',
-					scopes: ['openid', 'email', 'profile']
+					scopes: auth === 'better-auth' ? ['openid', 'email', 'profile'] : ['openid', 'email']
 				}
 			: null,
 		environments,

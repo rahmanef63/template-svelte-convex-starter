@@ -41,6 +41,26 @@ describe('project provisioning blueprint', () => {
 			createBlueprint({ ...base, productionOrigin: 'https://example.com/path' })
 		).toThrow();
 	});
+	it('allows staging QA before preparing production resources', () => {
+		const plan = createBlueprint({ ...base, storage: true });
+		const order = plan.steps.map((step) => step.id);
+		const stagingQa = order.indexOf('staging-qa');
+		expect(stagingQa).toBeGreaterThan(order.indexOf('environment-sync'));
+		for (const step of [
+			'cloudflare-production',
+			'convex-production',
+			'r2-production',
+			'production-environment-sync',
+			'release'
+		]) {
+			expect(order.indexOf(step)).toBeGreaterThan(stagingQa);
+		}
+		expect(plan.googleBranding?.scopes).toEqual(['openid', 'email']);
+		expect(createBlueprint({ ...base, auth: 'better-auth' }).googleBranding?.scopes).toContain(
+			'profile'
+		);
+	});
+
 	it('emits a dependency-ordered graph with no missing steps', () => {
 		for (const auth of ['none', 'google-oidc', 'better-auth'] as const) {
 			for (const enabled of [false, true]) {

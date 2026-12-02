@@ -11,6 +11,8 @@ Generate public configuration with `bun scripts/print-project-blueprint.ts publi
 
 The optional `bun run build:deploy` command requires `PROJECT_ENV`, `CONVEX_DEPLOY_KEY` and `CONVEX_EXPECTED_DEPLOYMENT`. Use `team:project` for a preview project reference. For staging and production, set `CONVEX_PRODUCTION_DEPLOYMENT` to the real production deployment name so the guard can distinguish it from staging. A dry run prints the commands after checking the mapping and key prefix. Regular `bun run build` has no provider write side effects. Use `DEPLOY_TARGET=cloudflare bun run build` for the Worker bundle.
 
+The checklist schedules production resource preparation and environment updates after staging QA.
+
 Select `AUTH_PROFILE=google-oidc` for the existing callback at `/auth/callback`, or select `better-auth` for `/api/auth/callback/google`. Google OAuth branding, audience, test users and separate clients are configured in Google Auth Platform. Set the matching client ID in Convex to keep notes scoped to the Google account subject. Better Auth uses encrypted, database-free cookies with a 30-minute session. Users sign in again after switching profiles.
 
 Enable PostHog explicitly with `PUBLIC_POSTHOG_ENABLED=true` and a public `PUBLIC_POSTHOG_KEY`. Set `PUBLIC_POSTHOG_HOST` for a different HTTPS ingestion origin. The starter sends pageviews, with autocapture, replay and person profiles disabled.
