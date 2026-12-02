@@ -5,6 +5,7 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async (event) => {
 	const config = configuredAuth();
+	if (config.profile === 'better-auth') error(404, 'Sign-in route is not enabled.');
 	event.setHeaders({ 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
 	const transaction = await consumeTransaction(event, config);
 	if (event.url.origin !== config.origin || !transaction)

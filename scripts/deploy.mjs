@@ -1,15 +1,47 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 
-const key = process.env.CONVEX_DEPLOY_KEY;
-assert(key, 'Set CONVEX_DEPLOY_KEY in the hosting environment before deploying.');
+const {
+	PROJECT_ENV,
+	VERCEL_ENV,
+	DEPLOY_TARGET,
+	CONVEX_DEPLOY_KEY,
+	CONVEX_EXPECTED_DEPLOYMENT,
+	CONVEX_PRODUCTION_DEPLOYMENT
+} = process.env;
+const target = DEPLOY_TARGET ?? 'vercel';
 assert(
-	process.env.VERCEL_ENV !== 'preview' || key.startsWith('preview:'),
-	'Preview builds require a preview deploy key; refusing to touch another backend.'
+	PROJECT_ENV === 'preview' || PROJECT_ENV === 'staging' || PROJECT_ENV === 'production',
+	'Set PROJECT_ENV to preview, staging or production before deploying.'
+);
+const preview = PROJECT_ENV === 'preview';
+assert(
+	preview
+		? target === 'vercel' && VERCEL_ENV === 'preview'
+		: PROJECT_ENV === 'staging'
+			? target === 'vercel' && VERCEL_ENV === 'production'
+			: target === 'cloudflare' && !VERCEL_ENV,
+	'Logical preview uses Vercel Preview, staging uses a dedicated Vercel Production target, and production uses Cloudflare.'
 );
 assert(
-	process.env.VERCEL_ENV !== 'production' || key.startsWith('prod:'),
-	'Production builds require a production deploy key.'
+	CONVEX_EXPECTED_DEPLOYMENT &&
+		(preview ? /^[a-z0-9-]+:[a-z0-9-]+$/ : /^[a-z0-9][a-z0-9-]+$/).test(CONVEX_EXPECTED_DEPLOYMENT),
+	'Set the expected Convex deployment name or preview project reference.'
+);
+assert(
+	preview
+		? CONVEX_DEPLOY_KEY?.startsWith(`preview:${CONVEX_EXPECTED_DEPLOYMENT}|`)
+		: CONVEX_DEPLOY_KEY?.startsWith(`prod:${CONVEX_EXPECTED_DEPLOYMENT}|`),
+	'The deployment key does not match the logical environment and expected Convex resource.'
+);
+assert(
+	PROJECT_ENV !== 'staging' ||
+		(CONVEX_PRODUCTION_DEPLOYMENT && CONVEX_EXPECTED_DEPLOYMENT !== CONVEX_PRODUCTION_DEPLOYMENT),
+	'Staging requires the name of a different production Convex deployment for comparison.'
+);
+assert(
+	PROJECT_ENV !== 'production' || CONVEX_EXPECTED_DEPLOYMENT === CONVEX_PRODUCTION_DEPLOYMENT,
+	'Production requires the exact configured production Convex deployment.'
 );
 
 const commands = [

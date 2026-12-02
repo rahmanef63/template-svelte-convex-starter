@@ -110,3 +110,7 @@ Sources: [Google OIDC](https://developers.google.com/identity/openid-connect/ope
 [openid-client](https://github.com/panva/openid-client),
 [Convex custom OIDC](https://docs.convex.dev/auth/advanced/custom-auth),
 [Convex test harness](https://docs.convex.dev/testing/convex-test).
+
+## Better Auth profile
+
+Set `AUTH_PROFILE=better-auth` alongside the existing Google client ID, secret, app origin and session secret. Register `/api/auth/callback/google` on that origin. Better Auth performs Google sign-in and the starter uses Google's verified ID token with the existing Convex issuer and audience. Google subjects still own notes. Sessions are encrypted, stateless, and expire after 30 minutes. Each profile uses separate cookies. A profile change requires signing in again.

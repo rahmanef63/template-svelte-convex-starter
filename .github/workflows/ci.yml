@@ -35,6 +35,10 @@ jobs:
       - run: bun run build && node scripts/smoke-node.mjs
         env:
           DEPLOY_TARGET: node
+      - run: bun run build && node scripts/smoke-cloudflare.mjs && bun run wrangler deploy --dry-run
+        env:
+          DEPLOY_TARGET: cloudflare
+          WRANGLER_SEND_METRICS: 'false'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure()
         with:

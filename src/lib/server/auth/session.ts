@@ -167,6 +167,11 @@ async function readRecord(
 }
 
 export async function readSession(event: AuthEvent): Promise<Session | null> {
+	const config = authConfiguration();
+	if (config.enabled && config.profile === 'better-auth') {
+		const { readBetterAuth } = await import('./better-auth');
+		return (await readBetterAuth(config, event.request))?.session ?? null;
+	}
 	const record = await readRecord(event);
 	if (!record) return null;
 	return {
@@ -187,5 +192,10 @@ export async function getConvexToken(
 	event: AuthEvent,
 	options: { forceRefreshToken?: boolean } = {}
 ): Promise<string | null> {
+	const config = authConfiguration();
+	if (config.enabled && config.profile === 'better-auth') {
+		const { readBetterAuth } = await import('./better-auth');
+		return (await readBetterAuth(config, event.request))?.idToken ?? null;
+	}
 	return (await readRecord(event, options.forceRefreshToken))?.idToken ?? null;
 }
