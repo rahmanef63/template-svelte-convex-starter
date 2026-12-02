@@ -3,12 +3,17 @@
 	import { appConfig } from '$lib/config/app';
 	import { assets, assetMimeType } from '../../assets.config';
 	import { pageMetadata, pageIndexable, seoSettings } from '$lib/config/metadata';
+	import { afterNavigate } from '$app/navigation';
+	import { capturePageview } from '$lib/analytics';
 	import { page } from '$app/state';
 	import { env } from '$env/dynamic/public';
 	import { setupConvex, setupAuth } from 'convex-svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+	afterNavigate(({ to }) => {
+		if (to) capturePageview(env, to.url).catch(() => {});
+	});
 	const convexUrl = env.PUBLIC_CONVEX_URL;
 	if (convexUrl) {
 		setupConvex(convexUrl);

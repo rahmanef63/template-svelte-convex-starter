@@ -13,7 +13,8 @@ application. Detailed implementation guidance lives in [architecture](docs/archi
   barrels. Routes are thin framework adapters; the existing app page family uses one registry.
 - Payments and email are disabled transport building blocks, preferring DOKU and Resend
   when selected. Google auth/private notes, BYOK AI and remote MCP are implemented opt-ins. GCP service
-  adapters and Cloudflare Workers remain recipes; Node hosting is implemented.
+  adapters remain recipes. Node, Vercel and Cloudflare Workers have build adapters.
+  Better Auth is a selectable Google sign-in profile. PostHog pageview capture is opt-in.
 - Workspace and settings examples are local UI state. They provide no identity, ownership
   or tenancy guarantee. Google subjects own private notes. Payment/email lifecycle acceptance
   remains product work; provider credentials and product deployment need tenant-specific setup.

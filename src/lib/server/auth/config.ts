@@ -3,6 +3,7 @@ import { siteOrigin } from '$lib/config/metadata';
 export type AuthConfig = {
 	enabled: true;
 	provider: 'google';
+	profile?: 'google-oidc' | 'better-auth';
 	clientId: string;
 	clientSecret: string;
 	sessionKey: Uint8Array;
@@ -19,6 +20,9 @@ export function resolveAuthConfig(
 	if (flag !== 'true') throw new Error('AUTH_ENABLED must be true or false.');
 	if ((env.AUTH_PROVIDER || 'google') !== 'google')
 		throw new Error('Unsupported AUTH_PROVIDER; implement and verify its OIDC integration first.');
+	const profile = env.AUTH_PROFILE || 'google-oidc';
+	if (profile !== 'google-oidc' && profile !== 'better-auth')
+		throw new Error('AUTH_PROFILE must be google-oidc or better-auth.');
 	const required = (key: string) => {
 		const value = env[key];
 		if (!value?.trim() || /[\r\n]/.test(value)) throw new Error(`${key} is required.`);
@@ -31,11 +35,13 @@ export function resolveAuthConfig(
 	return {
 		enabled: true,
 		provider: 'google',
+		profile,
 		clientId: required('AUTH_CLIENT_ID'),
 		clientSecret: required('AUTH_CLIENT_SECRET'),
 		sessionKey: new Uint8Array(Buffer.from(secret, 'base64url')),
 		origin,
-		redirectUri: `${origin}/auth/callback`,
+		redirectUri:
+			origin + (profile === 'better-auth' ? '/api/auth/callback/google' : '/auth/callback'),
 		secure: new URL(origin).protocol === 'https:'
 	};
 }

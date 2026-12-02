@@ -14,7 +14,11 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
-					include: ['src/**/*.{test,spec}.{js,ts}', 'slices/**/*.{test,spec}.{js,ts}'],
+					include: [
+						'src/**/*.{test,spec}.{js,ts}',
+						'tests/**/*.test.ts',
+						'slices/**/*.{test,spec}.{js,ts}'
+					],
 					exclude: ['**/*.svelte.{test,spec}.{js,ts}']
 				}
 			}
